@@ -1,4 +1,4 @@
-"""macOS SerialPortLSL GUI utility for BCI Workshop 2026.
+"""SerialPortLSL GUI utility for BCI Workshop 2026 (macOS and Linux).
 
 Reads byte streams or newline-delimited numeric CSV lines from a selected
 serial/USB port and broadcasts them as a Lab Streaming Layer (LSL) outlet.
@@ -47,7 +47,7 @@ COMMON_BAUD_RATES = [
 
 def list_prioritized_ports() -> list[tuple[str, str]]:
     """Return (device, display_label) tuples sorted with USB/Arduino ports first."""
-    priority_tokens = ("usbserial", "usbmodem", "ch340", "ch341", "ftdi", "arduino", "cu.")
+    priority_tokens = ("usbserial", "usbmodem", "ttyusb", "ttyacm", "ch340", "ch341", "ftdi", "arduino", "cu.")
     ports = list(serial.tools.list_ports.comports())
 
     def sort_key(p: object) -> tuple[int, str]:

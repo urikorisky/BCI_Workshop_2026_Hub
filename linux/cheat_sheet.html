@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BCI Workshop 2026 · Ubuntu cheat sheet</title>
+<!-- Source of cheat_sheet.pdf. Rebuild: see the end of linux/README.md. -->
+<style>
+  @page { size: A4; margin: 9mm 10mm 8mm; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 8.9pt/1.32 "Ubuntu", "DejaVu Sans", "Helvetica Neue", Arial, sans-serif; color: #1d2330; }
+  code, .cmd { font-family: "Ubuntu Mono", "DejaVu Sans Mono", Menlo, monospace; }
+  header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2.5px solid #2b5797; padding-bottom: 5px; margin-bottom: 9px; }
+  h1 { margin: 0; font-size: 15pt; color: #2b5797; letter-spacing: -0.2px; }
+  header p { margin: 2px 0 0; color: #4a5468; }
+  .folder { text-align: right; color: #4a5468; font-size: 8.6pt; }
+  .folder code { display: block; font-size: 10pt; color: #1d2330; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .full { grid-column: 1 / -1; }
+  section { border: 1px solid #d4dae6; border-radius: 7px; padding: 5px 8px 6px; break-inside: avoid; }
+  h2 { margin: 0 0 5px; font-size: 10.6pt; display: flex; align-items: center; gap: 6px; }
+  h2 .n { display: inline-flex; width: 17px; height: 17px; border-radius: 50%; background: #2b5797; color: #fff; font-size: 8.5pt; align-items: center; justify-content: center; }
+  h2 .n.warn { background: #c2571a; }
+  table { width: 100%; border-collapse: collapse; }
+  td { padding: 1.6px 0; vertical-align: top; }
+  td:first-child { width: 47%; padding-right: 6px; color: #3a4356; }
+  .cmd { background: #eef2f9; border-radius: 4px; padding: 1px 5px; white-space: nowrap; font-size: 8.5pt; }
+  .block { display: block; white-space: pre-wrap; padding: 3px 6px; margin: 2px 0 4px; }
+  .note { color: #59637a; font-size: 8.5pt; margin: 4px 0 0; }
+  .ports { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 5px; }
+  .ports div { background: #f4f6fb; border-radius: 5px; padding: 4px 6px; font-size: 8.6pt; }
+  .ports code { font-weight: 700; font-size: 9.6pt; display: block; }
+  ul { margin: 0; padding-left: 15px; }
+  li { margin: 1.5px 0; }
+  .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .flow div { background: #f4f6fb; border-radius: 5px; padding: 5px 7px; font-size: 8.8pt; position: relative; }
+  .flow code { white-space: nowrap; }
+  .flow b { display: block; color: #2b5797; margin-bottom: 1px; }
+  .fix td:first-child { width: 38%; font-weight: 600; color: #1d2330; }
+  footer { margin-top: 7px; text-align: center; color: #7a8396; font-size: 8pt; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>BCI Workshop 2026 · Ubuntu cheat sheet</h1>
+    <p>Run everything in a normal terminal (the prompt ends in <code>$</code>), never at a Python <code>&gt;&gt;&gt;</code> prompt.</p>
+  </div>
+  <div class="folder">Workshop folder<code>~/BCI_Workshop_2026</code></div>
+</header>
+
+<div class="grid">
+  <section>
+    <h2><span class="n">1</span>Start of each day</h2>
+    <table>
+      <tr><td>Switch to the workshop Python and folder</td><td><span class="cmd">bci</span></td></tr>
+      <tr><td>Get the day's new course files</td><td><span class="cmd">bci-update</span></td></tr>
+      <tr><td>Check the whole setup</td><td><span class="cmd">bci-check</span></td></tr>
+    </table>
+    <p class="note"><code>bci</code> also turns off conda's <code>(base)</code>, so the right Python runs.</p>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Apps</h2>
+    <table>
+      <tr><td>Arduino IDE</td><td><span class="cmd">arduino-ide &amp;</span></td></tr>
+      <tr><td>OpenBCI GUI (EEG)</td><td><span class="cmd">openbci &amp;</span></td></tr>
+      <tr><td>LabRecorder (saves .xdf)</td><td><span class="cmd">LabRecorder &amp;</span></td></tr>
+      <tr><td>SerialPortLSL (Arduino → LSL)</td><td><span class="cmd">serial-lsl &amp;</span></td></tr>
+      <tr><td>JupyterLab (opens in the browser)</td><td><span class="cmd">bci-jupyter</span></td></tr>
+    </table>
+    <p class="note"><code>&amp;</code> runs the app in the background so the terminal stays free. The apps are also in the Ubuntu app menu.</p>
+  </section>
+
+  <section class="full">
+    <h2><span class="n">3</span>Course Python scripts</h2>
+    <span class="cmd">bci</span> &nbsp;then&nbsp; <span class="cmd">python Materials/Scripts/&lt;folder&gt;/&lt;file&gt;.py</span>
+    <span class="note">&nbsp;·&nbsp; Tab completes the path. Ctrl+C stops a running script. In an editor, pick <code>~/BCI_Workshop_2026/.venv/bin/python</code> as the interpreter.</span>
+  </section>
+
+  <section>
+    <h2><span class="n">4</span>Connect hardware</h2>
+    Plug in, then run <span class="cmd">ports</span>
+    <div class="ports">
+      <div><code>/dev/ttyUSB0</code>CH340 clone Arduino or OpenBCI dongle</div>
+      <div><code>/dev/ttyACM0</code>Genuine Arduino Uno</div>
+    </div>
+    <ul>
+      <li>Arduino IDE: Tools › Port = that device, Board = Arduino Uno.</li>
+      <li>OpenBCI GUI: Cyton › Serial (from Dongle) › <code>/dev/ttyUSB…</code>. No hardware? Choose Synthetic.</li>
+      <li>Both plugged in? Unplug one to see which is which.</li>
+      <li>One program per port. Close the Serial Monitor before SerialPortLSL or a script.</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2><span class="n">5</span>Arduino from the terminal</h2>
+    <table>
+      <tr><td>List boards</td><td><span class="cmd">arduino-cli board list</span></td></tr>
+    </table>
+    Compile and upload a sketch
+    <span class="cmd block">arduino-cli compile --upload -b arduino:avr:uno -p /dev/ttyUSB0 &lt;sketch folder&gt;</span>
+    See serial output (Ctrl+C stops)
+    <span class="cmd block">arduino-cli monitor -p /dev/ttyUSB0 -c baudrate=115200</span>
+  </section>
+
+  <section class="full">
+    <h2><span class="n">6</span>Record a session</h2>
+    <div class="flow">
+      <div><b>1. Start the source</b>Arduino sensors: <code>serial-lsl</code><br>EEG: OpenBCI GUI › Networking widget › LSL</div>
+      <div><b>2. Open LabRecorder</b><code>LabRecorder</code> › click Update › tick your streams</div>
+      <div><b>3. Record</b>Start, run the experiment, Stop. The .xdf file lands in the folder shown.</div>
+      <div><b>4. Analyse</b>Load the .xdf in Python with <code>pyxdf</code> (installed), or open it with <code>python Materials/Scripts/xdf_visualizer.py</code>.</div>
+    </div>
+  </section>
+
+  <section class="full">
+    <h2><span class="n warn">!</span>If something goes wrong</h2>
+    <table class="fix">
+      <tr><td>"Permission denied" on the port</td><td>Run <span class="cmd">groups</span>. No <code>dialout</code>? Log out and back in.</td></tr>
+      <tr><td>Port missing, or disappears after a second</td><td>Run <span class="cmd">ports</span> again. Try another USB cable (some only carry power). Still gone: <span class="cmd">sudo apt remove brltty</span></td></tr>
+      <tr><td>"Port busy"</td><td>Another program has it open: close the Serial Monitor, SerialPortLSL or the script.</td></tr>
+      <tr><td>Arduino IDE closes right away</td><td>Start it with <span class="cmd">arduino-ide</span>, which adds <code>--no-sandbox</code>.</td></tr>
+      <tr><td>A package is missing (e.g. pandas)</td><td><span class="cmd">bci</span> then <span class="cmd">uv pip install pandas</span></td></tr>
+      <tr><td>Everything looks broken</td><td>Run <span class="cmd">bci-check</span> and send the output to the course staff.</td></tr>
+    </table>
+  </section>
+</div>
+
+<footer>Bar-Ilan University · Introduction to BCI Workshop 2026 · Ubuntu setup: linux/install_ubuntu.sh</footer>
+</body>
+</html>

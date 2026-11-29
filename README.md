@@ -4,6 +4,8 @@ Cross-platform onboarding installer, hardware-free verifier, and daily classroom
 
 Built with **Tauri v2** (Rust backend + React/TypeScript/Tailwind CSS frontend) for **Windows (`x64`)** and **macOS Universal (`arm64` + `x64`)**, featuring **Hebrew (`RTL`)** by default with instant **English (`LTR`)** toggle.
 
+> **Ubuntu / Linux students:** the Hub app isn't built for Linux. Use the one-script setup in [`linux/`](linux/README.md), which installs the same tools at the same versions.
+
 ---
 
 ## Repository Structure
@@ -17,7 +19,8 @@ Workshop_Hub/
 │   ├── components/               # Header, PreActionModal, FindArduinoModal, HelpReportModal
 │   └── views/                    # SignIn, Onboarding, Diagnostics, Dashboard
 ├── src-tauri/                    # Rust backend (OAuth PKCE, scanner, installer, diagnostics)
-└── .github/workflows/build.yml   # Automated Win + macOS Universal builds & Releases
+├── linux/                        # Ubuntu setup script, checker and guide (no Hub app on Linux)
+└── .github/workflows/            # build.yml: Win + macOS builds & Releases; ubuntu-setup.yml: Linux setup QA
 ```
 
 ---
@@ -55,3 +58,12 @@ npm.cmd run build
 3. **Build & Release via GitHub Actions**:
    - Push to `main` (or run *Actions → Build BCI Workshop Hub → Run workflow*) to generate Windows & macOS artifacts.
    - Tag a release (`git tag v0.1.0 && git push --tags`) to create a GitHub Release with downloadable `.exe`/`.msi` and `.dmg` installers.
+
+---
+
+## Ubuntu Setup (No Hub App)
+
+Students on Ubuntu 22.04+ (`x86_64`) run [`linux/install_ubuntu.sh`](linux/install_ubuntu.sh) instead of the Hub. See [`linux/README.md`](linux/README.md) for the student guide.
+
+- The script pins its versions at the top of the file. **When you change versions or packages in `manifest.json`, update them there too.**
+- [`.github/workflows/ubuntu-setup.yml`](.github/workflows/ubuntu-setup.yml) runs the script on clean Ubuntu 22.04 and 24.04 runners, followed by [`linux/check_bci_setup.sh`](linux/check_bci_setup.sh), whenever `linux/`, `manifest.json` or `serial_port_lsl.py` changes.
