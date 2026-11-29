@@ -46,20 +46,24 @@ System packages it adds with `apt`: `git curl unzip libportaudio2` (for `soundde
 
 ## Daily use
 
+Print or keep open the one-page **[cheat sheet (PDF)](cheat_sheet.pdf)**. It has every command below plus connecting hardware, Arduino from the terminal and recording a session.
+
 The script adds these commands, and the apps also appear in the Ubuntu app menu with "(BCI Workshop)" in their names. Open a new terminal after installing so the commands are found.
 
-| To start | Run |
+| To | Run |
 |---|---|
-| Arduino IDE | `arduino-ide &` |
-| OpenBCI GUI | `openbci-gui &` |
-| LabRecorder | `LabRecorder &` |
-| SerialPortLSL (Arduino serial to LSL) | `serial-port-lsl &` |
-| JupyterLab, in the workshop folder | `bci-jupyter` |
-| The workshop Python in this terminal | `source ~/BCI_Workshop_2026/.venv/bin/activate` |
-| Update course materials | `git -C ~/BCI_Workshop_2026/Materials pull` |
-| Re-check the setup | `bash ~/BCI_Workshop_2026/tools/check_bci_setup.sh` |
+| Switch to the workshop Python and folder (also turns off conda's `base`) | `bci` |
+| Get the day's new course files | `bci-update` |
+| Check the whole setup | `bci-check` |
+| List plugged-in serial devices | `ports` |
+| Start the Arduino IDE | `arduino-ide &` |
+| Start the OpenBCI GUI | `openbci &` |
+| Start LabRecorder | `LabRecorder &` |
+| Start SerialPortLSL (Arduino serial to LSL) | `serial-lsl &` |
+| Start JupyterLab in the course materials | `bci-jupyter` |
+| Run a course script | `bci`, then `python Materials/Scripts/<folder>/<file>.py` |
 
-If you use conda, run `conda deactivate` before activating the workshop environment, so conda's Python doesn't run instead. In an editor (VS Code, Thonny, Antigravity), choose `~/BCI_Workshop_2026/.venv/bin/python` as the interpreter.
+`bci` is a shell function the script adds to `~/.bashrc` (between `# >>> BCI Workshop 2026 >>>` markers). The others are small scripts in `~/.local/bin`. In an editor (VS Code, Thonny, Antigravity), choose `~/BCI_Workshop_2026/.venv/bin/python` as the interpreter.
 
 ### Connecting hardware
 
@@ -90,3 +94,11 @@ The Hub's Google sign-in and check-in don't run on Ubuntu. Send the output of `c
 | Thonny | `sudo apt install thonny`, then *Tools → Options → Interpreter* → `~/BCI_Workshop_2026/.venv/bin/python`. |
 | Antigravity | Download the Linux build from [antigravity.google/download](https://antigravity.google/download). |
 | GitHub Desktop | No official Linux version. Plain `git` (installed by the script) does the same job. |
+
+## Updating the cheat sheet
+
+`cheat_sheet.pdf` is rendered from [`cheat_sheet.html`](cheat_sheet.html). After editing the HTML, print it to PDF from Chromium (A4, background graphics on, one page), or with Playwright:
+
+```bash
+node -e "const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage();await p.goto('file://'+process.cwd()+'/linux/cheat_sheet.html');await p.pdf({path:'linux/cheat_sheet.pdf',preferCSSPageSize:true,printBackground:true});await b.close()})()"
+```

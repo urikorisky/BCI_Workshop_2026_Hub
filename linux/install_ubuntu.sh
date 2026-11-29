@@ -294,18 +294,40 @@ if want shortcuts; then
     make_menu bci-arduino-ide "Arduino IDE (BCI Workshop)" "$BIN/arduino-ide"
   fi
   if [ -n "$GUI" ]; then
-    make_cmd openbci-gui "\"$GUI\""
-    make_menu bci-openbci-gui "OpenBCI GUI (BCI Workshop)" "$BIN/openbci-gui"
+    make_cmd openbci "\"$GUI\""
+    make_menu bci-openbci-gui "OpenBCI GUI (BCI Workshop)" "$BIN/openbci"
   fi
   if [ -f "$TOOLS/serial_port_lsl.py" ]; then
-    make_cmd serial-port-lsl "\"$VENV/bin/python\" \"$TOOLS/serial_port_lsl.py\""
-    make_menu bci-serial-port-lsl "SerialPortLSL (BCI Workshop)" "$BIN/serial-port-lsl"
+    make_cmd serial-lsl "\"$VENV/bin/python\" \"$TOOLS/serial_port_lsl.py\""
+    make_menu bci-serial-lsl "SerialPortLSL (BCI Workshop)" "$BIN/serial-lsl"
   fi
   if [ -x "$VENV/bin/jupyter" ]; then
-    make_cmd bci-jupyter "\"$VENV/bin/jupyter\" lab --notebook-dir \"$ROOT\""
+    make_cmd bci-jupyter "\"$VENV/bin/jupyter\" lab --notebook-dir \"$ROOT/Materials\""
     make_menu bci-jupyter "JupyterLab (BCI Workshop)" "$BIN/bci-jupyter" true
   fi
-  note "Commands: arduino-ide, openbci-gui, LabRecorder, serial-port-lsl, bci-jupyter"
+  make_cmd bci-update "git -C \"$ROOT/Materials\" pull --ff-only"
+  make_cmd bci-check "bash \"$TOOLS/check_bci_setup.sh\""
+  cat > "$BIN/ports" <<'EOF'
+#!/usr/bin/env bash
+# Lists USB serial devices: CH340 clones and the OpenBCI dongle are ttyUSB*, a genuine Uno is ttyACM*.
+ls -l /dev/ttyUSB* /dev/ttyACM* 2>/dev/null || echo "No serial device plugged in"
+EOF
+  chmod +x "$BIN/ports"
+  # `bci` has to change the current shell (activate the venv, cd), so it is a
+  # shell function in ~/.bashrc rather than a command. The block is replaced
+  # on every run, so re-running the installer doesn't duplicate it.
+  RC="$HOME/.bashrc"
+  touch "$RC"
+  sed -i '/^# >>> BCI Workshop 2026 >>>$/,/^# <<< BCI Workshop 2026 <<<$/d' "$RC"
+  cat >> "$RC" <<EOF
+# >>> BCI Workshop 2026 >>>
+# bci: switch to the workshop Python (turning off conda's base) and go to the workshop folder.
+function bci { conda deactivate 2>/dev/null; source "$VENV/bin/activate" && cd "$ROOT"; }
+case ":\$PATH:" in *":\$HOME/.local/bin:"*) ;; *) export PATH="\$HOME/.local/bin:\$PATH" ;; esac
+# <<< BCI Workshop 2026 <<<
+EOF
+  note "Open a new terminal, then: bci, bci-update, bci-check, ports,"
+  note "arduino-ide, openbci, LabRecorder, serial-lsl, bci-jupyter"
 fi
 
 # ---- 10. Check ----------------------------------------------------------------
@@ -330,4 +352,4 @@ case ":$ORIG_PATH:" in
   *":$HOME/.local/bin:"*) ;;
   *) note "Open a new terminal so ~/.local/bin is on your PATH." ;;
 esac
-note "Commands: see linux/README.md, or run  bash $TOOLS/check_bci_setup.sh  any time."
+note "Commands are listed in linux/README.md and on linux/cheat_sheet.pdf."
