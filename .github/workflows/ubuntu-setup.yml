@@ -1,0 +1,80 @@
+name: Ubuntu setup QA
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'linux/**'
+      - 'manifest.json'
+      - 'src-tauri/resources/serial_port_lsl.py'
+      - '.github/workflows/ubuntu-setup.yml'
+  pull_request:
+    paths:
+      - 'linux/**'
+      - 'manifest.json'
+      - 'src-tauri/resources/serial_port_lsl.py'
+      - '.github/workflows/ubuntu-setup.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  manifest-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: linux/install_ubuntu.sh matches manifest.json
+        run: |
+          python3 - << 'EOF'
+          import json, re, shlex
+          m = json.load(open("manifest.json", encoding="utf-8"))
+          sh = open("linux/install_ubuntu.sh", encoding="utf-8").read()
+
+          def var(name):
+              return re.search(rf'^{name}="([^"]*)"', sh, re.M).group(1)
+
+          def arr(name):
+              body = re.search(rf'^{name}=\((.*?)\)', sh, re.M | re.S).group(1)
+              body = "\n".join(line.split("#")[0] for line in body.splitlines())
+              return shlex.split(body)
+
+          c = m["components"]
+          expected = {
+              "PYTHON_VERSION": m["python"]["target_version"],
+              "ARDUINO_IDE_VERSION": c["arduino_ide"]["version"],
+              "ARDUINO_CLI_VERSION": c["arduino_cli"]["version"],
+              "OPENBCI_GUI_VERSION": c["openbci_gui"]["version"],
+              "LABRECORDER_VERSION": c["lab_recorder"]["version"],
+          }
+          errors = [f"{k}: script has {var(k)!r}, manifest has {v!r}" for k, v in expected.items() if var(k) != v]
+          for name, want in [
+              ("PYTHON_PACKAGES", m["python"]["core_packages"] + m["python"]["jupyter_packages"]),
+              ("ARDUINO_CORES", m["arduino"]["cores"]),
+              ("ARDUINO_LIBRARIES", m["arduino"]["libraries"]),
+          ]:
+              got = arr(name)
+              if sorted(got) != sorted(want):
+                  errors.append(f"{name}: script has {got}, manifest has {want}")
+          if errors:
+              raise SystemExit("Update linux/install_ubuntu.sh to match manifest.json:\n" + "\n".join(errors))
+          print("linux/install_ubuntu.sh matches manifest.json")
+          EOF
+
+  clean-room-install:
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: [ubuntu-22.04, ubuntu-24.04]
+    runs-on: ${{ matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run linux/install_ubuntu.sh in a clean runner
+        run: bash linux/install_ubuntu.sh --remove-brltty --only system,serial,python,arduino,openbci,labrecorder,serial_lsl,materials,shortcuts
+
+      - name: Run linux/check_bci_setup.sh (no microphone or serial hardware on CI)
+        run: |
+          sudo apt-get install -y xvfb
+          xvfb-run -a bash linux/check_bci_setup.sh --no-hardware
