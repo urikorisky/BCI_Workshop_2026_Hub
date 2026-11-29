@@ -24,6 +24,9 @@ PYTHON_PACKAGES=(
   pyserial numpy scipy PyQt6 sounddevice matplotlib pylsl mne brainflow
   jupyterlab ipywidgets
 )
+# Not in manifest.json, but the course scripts import them (signal_analyzer,
+# biofeedback_studio, xdf_visualizer in the StudentResources repo).
+COURSE_EXTRA_PACKAGES=(pyqtgraph pyxdf)
 ARDUINO_IDE_VERSION="2.3.4"
 ARDUINO_CLI_VERSION="1.1.1"
 ARDUINO_CORES=(arduino:avr)
@@ -158,7 +161,7 @@ if want python; then
   if [ ! -x "$VENV/bin/python" ]; then
     uv venv "$VENV" --python "$PYTHON_VERSION" --python-preference only-managed
   fi
-  uv pip install --python "$VENV/bin/python" "${PYTHON_PACKAGES[@]}"
+  uv pip install --python "$VENV/bin/python" "${PYTHON_PACKAGES[@]}" "${COURSE_EXTRA_PACKAGES[@]}"
 fi
 
 # ---- 4. Arduino IDE, CLI, cores and libraries --------------------------------

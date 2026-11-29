@@ -38,7 +38,7 @@ def step(name, fn):
         print(f"    FAIL {name}: {type(e).__name__}: {e}")
 
 def imports():
-    import serial, numpy, scipy, PyQt6, sounddevice, matplotlib, mne, pylsl, brainflow, jupyterlab, ipywidgets
+    import serial, numpy, scipy, PyQt6, sounddevice, matplotlib, mne, pylsl, brainflow, jupyterlab, ipywidgets, pyqtgraph, pyxdf
     return f"Python {sys.version.split()[0]}, all packages import"
 
 def gui():

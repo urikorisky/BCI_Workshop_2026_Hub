@@ -31,7 +31,7 @@ Options:
 
 | Hub component | On Ubuntu |
 |---|---|
-| Python 3.11 environment (`uv`) | `~/BCI_Workshop_2026/.venv`, with the Hub's package list and the `setuptools<81` pin BrainFlow needs. Uses uv's own Python, so a conda or system Python doesn't interfere. |
+| Python 3.11 environment (`uv`) | `~/BCI_Workshop_2026/.venv`, with the Hub's package list, the `setuptools<81` pin BrainFlow needs, and `pyqtgraph` and `pyxdf`, which the course scripts import. Uses uv's own Python, so a conda or system Python doesn't interfere. |
 | Arduino IDE 2.3.4, `arduino-cli` 1.1.1, `arduino:avr`, Servo, AccelStepper, Adafruit ADS1X15, Adafruit NeoPixel | IDE AppImage in `~/BCI_Workshop_2026/tools`, `arduino-cli` in `~/.local/bin`. Both share the same libraries. |
 | CH340 and FTDI drivers | Built into Ubuntu. The script adds you to the `dialout` group instead. |
 | OpenBCI GUI 6.0.0-beta.1 | Official Linux build in `~/BCI_Workshop_2026/tools/openbci_gui`. |

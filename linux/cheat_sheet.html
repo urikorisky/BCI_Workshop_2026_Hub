@@ -109,7 +109,7 @@
       <div><b>1. Start the source</b>Arduino sensors: <code>serial-lsl</code><br>EEG: OpenBCI GUI › Networking widget › LSL</div>
       <div><b>2. Open LabRecorder</b><code>LabRecorder</code> › click Update › tick your streams</div>
       <div><b>3. Record</b>Start, run the experiment, Stop. The .xdf file lands in the folder shown.</div>
-      <div><b>4. Analyse</b>Load the .xdf in Python with <code>pyxdf</code> (install tip below).</div>
+      <div><b>4. Analyse</b>Load the .xdf in Python with <code>pyxdf</code> (installed), or open it with <code>python Materials/Scripts/xdf_visualizer.py</code>.</div>
     </div>
   </section>
 
@@ -120,7 +120,7 @@
       <tr><td>Port missing, or disappears after a second</td><td>Run <span class="cmd">ports</span> again. Try another USB cable (some only carry power). Still gone: <span class="cmd">sudo apt remove brltty</span></td></tr>
       <tr><td>"Port busy"</td><td>Another program has it open: close the Serial Monitor, SerialPortLSL or the script.</td></tr>
       <tr><td>Arduino IDE closes right away</td><td>Start it with <span class="cmd">arduino-ide</span>, which adds <code>--no-sandbox</code>.</td></tr>
-      <tr><td>A package is missing (e.g. pyxdf)</td><td><span class="cmd">bci</span> then <span class="cmd">uv pip install pyxdf</span></td></tr>
+      <tr><td>A package is missing (e.g. pandas)</td><td><span class="cmd">bci</span> then <span class="cmd">uv pip install pandas</span></td></tr>
       <tr><td>Everything looks broken</td><td>Run <span class="cmd">bci-check</span> and send the output to the course staff.</td></tr>
     </table>
   </section>
