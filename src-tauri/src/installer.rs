@@ -694,6 +694,90 @@ pub async fn create_gitbook_shortcut(url: String) -> Result<String, String> {
     }
 }
 
+const DEFAULT_STUDENT_REPO_URL: &str =
+    "https://github.com/urikorisky/BIU_BCI_Workshop_2026_StudentResources";
+const DEFAULT_STUDENT_ZIP_URL: &str =
+    "https://github.com/urikorisky/BIU_BCI_Workshop_2026_StudentResources/archive/refs/heads/main.zip";
+
+async fn download_materials_zip_fallback(materials_dir: &Path) -> Result<String, String> {
+    let client = reqwest::Client::builder()
+        .timeout(std::time::Duration::from_secs(20))
+        .build()
+        .map_err(|e| e.to_string())?;
+    let resp = client
+        .get(DEFAULT_STUDENT_ZIP_URL)
+        .send()
+        .await
+        .map_err(|e| format!("Failed downloading course ZIP: {e}"))?;
+    if !resp.status().is_success() {
+        return Err(format!("HTTP {} downloading course ZIP", resp.status()));
+    }
+    let bytes = resp
+        .bytes()
+        .await
+        .map_err(|e| format!("Failed reading course ZIP: {e}"))?;
+
+    let dl_dir = workshop_downloads_dir();
+    std::fs::create_dir_all(&dl_dir).map_err(|e| e.to_string())?;
+    let zip_path = dl_dir.join("student_resources.zip");
+    std::fs::write(&zip_path, &bytes).map_err(|e| format!("Failed saving course ZIP: {e}"))?;
+
+    let tmp_extract = dl_dir.join("student_resources_tmp");
+    if tmp_extract.exists() {
+        let _ = std::fs::remove_dir_all(&tmp_extract);
+    }
+    extract_archive(&zip_path, &tmp_extract)?;
+
+    if let Ok(entries) = std::fs::read_dir(&tmp_extract) {
+        for entry in entries.flatten() {
+            let p = entry.path();
+            if p.is_dir() {
+                if !materials_dir.exists() {
+                    if std::fs::rename(&p, materials_dir).is_ok() {
+                        let _ = std::fs::remove_dir_all(&tmp_extract);
+                        return Ok(format!(
+                            "Downloaded course materials into {}",
+                            materials_dir.display()
+                        ));
+                    }
+                }
+                #[cfg(target_os = "windows")]
+                {
+                    let _ = run_silent_command(
+                        "powershell",
+                        &[
+                            "-NoProfile",
+                            "-Command",
+                            &format!(
+                                "Copy-Item -Path '{}\\*' -Destination '{}' -Recurse -Force",
+                                p.to_string_lossy().replace('\'', "''"),
+                                materials_dir.to_string_lossy().replace('\'', "''")
+                            ),
+                        ],
+                    );
+                }
+                #[cfg(not(target_os = "windows"))]
+                {
+                    let _ = run_silent_command(
+                        "cp",
+                        &[
+                            "-R",
+                            &format!("{}/.", p.to_string_lossy()),
+                            &materials_dir.to_string_lossy(),
+                        ],
+                    );
+                }
+                let _ = std::fs::remove_dir_all(&tmp_extract);
+                return Ok(format!(
+                    "Updated course materials in {}",
+                    materials_dir.display()
+                ));
+            }
+        }
+    }
+    Err("Extracted course ZIP did not contain repository folder.".to_string())
+}
+
 #[tauri::command]
 pub async fn sync_course_materials(repo_url: String) -> Result<String, String> {
     let materials_dir = default_workshop_root().join("Materials");
@@ -712,7 +796,7 @@ pub async fn sync_course_materials(repo_url: String) -> Result<String, String> {
     }
 
     if let Some((ok, _, _)) = run_silent_command("git", &["--version"]) {
-        if ok {
+        if ok && !materials_dir.exists() {
             let (clone_ok, _, err) = run_silent_command("git", &["clone", &repo_url, &mat_str])
                 .ok_or_else(|| "Git clone failed".to_string())?;
             if clone_ok {
@@ -722,7 +806,7 @@ pub async fn sync_course_materials(repo_url: String) -> Result<String, String> {
         }
     }
 
-    Err("Git is not installed yet — download daily ZIPs directly from the course website or install GitHub Desktop.".to_string())
+    download_materials_zip_fallback(&materials_dir).await
 }
 
 #[tauri::command]
@@ -734,11 +818,21 @@ pub async fn launch_app(app: tauri::AppHandle, id: String) -> Result<String, Str
         if !py.exists() {
             return Err("Workshop Python .venv not installed yet.".to_string());
         }
+        let materials_dir = default_workshop_root().join("Materials");
+        if !materials_dir.exists() {
+            let _ = sync_course_materials(DEFAULT_STUDENT_REPO_URL.to_string()).await;
+        }
+        let notebook_dir = if materials_dir.is_dir() {
+            materials_dir
+        } else {
+            default_workshop_root()
+        };
+        let nb_str = notebook_dir.to_string_lossy().to_string();
         let mut cmd = Command::new(&py);
-        cmd.args(["-m", "jupyterlab"]);
-        cmd.current_dir(default_workshop_root());
+        cmd.args(["-m", "jupyterlab", "--notebook-dir", &nb_str]);
+        cmd.current_dir(&notebook_dir);
         cmd.spawn().map_err(|e| format!("Failed launching JupyterLab: {e}"))?;
-        return Ok("Launched JupyterLab in your browser.".to_string());
+        return Ok(format!("Launched JupyterLab in {nb_str}."));
     }
 
     #[cfg(target_os = "macos")]

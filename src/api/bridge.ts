@@ -18,7 +18,7 @@ import type {
   UninstallPlan,
 } from '../types';
 
-export const HUB_VERSION = '0.1.11';
+export const HUB_VERSION = '0.1.12';
 
 export function isTauriRuntime(): boolean {
   return typeof window !== 'undefined' && '__TAURI_INTERNALS__' in window;
